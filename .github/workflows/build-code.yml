@@ -1,0 +1,45 @@
+name: Expand GhoSty OwO Project
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "make_repo.sh"
+      - ".github/workflows/build-code.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Expand project from make_repo.sh
+        run: |
+          chmod +x make_repo.sh
+          ./make_repo.sh
+
+      - name: Verify key files
+        run: |
+          find . -maxdepth 3 -not -path "./.git*" | head -100
+          test -f main.py
+          test -f core/nonecap_solver.py
+          test -f core/token_recovery.py
+          test -f core/recovery_hooks.py
+          test -f emails.txt
+          test -f requirements.txt
+
+      - name: Commit expanded project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "Nothing to commit"
+          else
+            git commit -m "chore: expand full GhoSty OwO + recovery patch from make_repo.sh"
+            git push
+          fi
